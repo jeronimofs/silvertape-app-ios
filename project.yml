@@ -18,6 +18,7 @@ targets:
     deploymentTarget: "18.0"
     sources:
       - path: Sources/SilverTape
+      - path: shared/OptOutPatterns.json
     dependencies:
       - package: SilverTapePackages
         product: FediverseKit

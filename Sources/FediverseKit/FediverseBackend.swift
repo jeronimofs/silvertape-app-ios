@@ -65,5 +65,24 @@ public protocol FediverseBackend: Sendable {
         pageURL: String?
     ) async throws -> PagedResult<Account>
 
+    func fetchMutes(
+        context: AccountContext,
+        pageURL: String?
+    ) async throws -> PagedResult<Account>
+
+    func fetchBlocks(
+        context: AccountContext,
+        pageURL: String?
+    ) async throws -> PagedResult<Account>
+
+    func fetchAccountStatuses(
+        context: AccountContext,
+        accountID: String,
+        minID: String?,
+        excludeReplies: Bool,
+        excludeReblogs: Bool,
+        pageURL: String?
+    ) async throws -> PagedResult<Status>
+
     func resolveWebFinger(handle: String) async throws -> WebFingerResponse
 }

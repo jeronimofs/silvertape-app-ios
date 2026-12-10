@@ -202,6 +202,81 @@ public struct AccountField: Codable, Sendable, Equatable {
     public let value: String?
 }
 
+public struct MediaAttachment: Codable, Sendable {
+    public let id: String?
+    public let type: String?
+    public let url: String?
+    public let previewURL: String?
+    public let description: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, type, url, description
+        case previewURL = "preview_url"
+    }
+}
+
+public struct PollOption: Codable, Sendable {
+    public let title: String?
+    public let votesCount: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case title
+        case votesCount = "votes_count"
+    }
+}
+
+public struct Poll: Codable, Sendable {
+    public let id: String?
+    public let expired: Bool?
+    public let multiple: Bool?
+    public let votesCount: Int?
+    public let options: [PollOption]?
+
+    enum CodingKeys: String, CodingKey {
+        case id, expired, multiple, options
+        case votesCount = "votes_count"
+    }
+}
+
+public struct FilterSummary: Codable, Sendable {
+    public let id: String?
+    public let title: String?
+    public let filterAction: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, title
+        case filterAction = "filter_action"
+    }
+}
+
+public struct FilterResult: Codable, Sendable {
+    public let filter: FilterSummary?
+}
+
+public final class Status: Codable, Sendable {
+    public let id: String
+    public let uri: String?
+    public let createdAt: String?
+    public let content: String?
+    public let spoilerText: String?
+    public let sensitive: Bool?
+    public let visibility: String?
+    public let inReplyToID: String?
+    public let account: Account?
+    public let reblog: Status?
+    public let mediaAttachments: [MediaAttachment]?
+    public let poll: Poll?
+    public let filtered: [FilterResult]?
+
+    enum CodingKeys: String, CodingKey {
+        case id, uri, content, sensitive, visibility, account, reblog, poll, filtered
+        case createdAt = "created_at"
+        case spoilerText = "spoiler_text"
+        case inReplyToID = "in_reply_to_id"
+        case mediaAttachments = "media_attachments"
+    }
+}
+
 public final class Account: Codable, Sendable {
     public let id: String
     public let username: String?

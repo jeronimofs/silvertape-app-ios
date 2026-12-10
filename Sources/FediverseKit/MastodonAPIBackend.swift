@@ -179,16 +179,75 @@ public final class MastodonAPIBackend: FediverseBackend, @unchecked Sendable {
     ) async throws -> PagedResult<Account> {
         let normalized = try InstanceNormalizer.normalizeHost(context.serverHost)
         let target = pageURL ?? "\(baseURLForHost(normalized))/api/v1/accounts/\(accountID)/following?limit=80"
-        guard let url = URL(string: target) else {
-            throw FediverseAPIError.invalidURL(target)
+        return try await fetchPaged(host: normalized, urlString: target, token: context.accessToken)
+    }
+
+    public func fetchMutes(
+        context: AccountContext,
+        pageURL: String? = nil
+    ) async throws -> PagedResult<Account> {
+        let normalized = try InstanceNormalizer.normalizeHost(context.serverHost)
+        let target = pageURL ?? "\(baseURLForHost(normalized))/api/v1/mutes?limit=80"
+        return try await fetchPaged(host: normalized, urlString: target, token: context.accessToken)
+    }
+
+    public func fetchBlocks(
+        context: AccountContext,
+        pageURL: String? = nil
+    ) async throws -> PagedResult<Account> {
+        let normalized = try InstanceNormalizer.normalizeHost(context.serverHost)
+        let target = pageURL ?? "\(baseURLForHost(normalized))/api/v1/blocks?limit=80"
+        return try await fetchPaged(host: normalized, urlString: target, token: context.accessToken)
+    }
+
+    public func fetchAccountStatuses(
+        context: AccountContext,
+        accountID: String,
+        minID: String? = nil,
+        excludeReplies: Bool = true,
+        excludeReblogs: Bool = true,
+        pageURL: String? = nil
+    ) async throws -> PagedResult<Status> {
+        let normalized = try InstanceNormalizer.normalizeHost(context.serverHost)
+        let target: String
+        if let pageURL {
+            target = pageURL
+        } else {
+            guard var components = URLComponents(string: "\(baseURLForHost(normalized))/api/v1/accounts/\(accountID)/statuses") else {
+                throw FediverseAPIError.invalidURL(normalized)
+            }
+            var items = [
+                URLQueryItem(name: "limit", value: "40"),
+                URLQueryItem(name: "exclude_replies", value: excludeReplies ? "true" : "false"),
+                URLQueryItem(name: "exclude_reblogs", value: excludeReblogs ? "true" : "false"),
+            ]
+            if let minID, !minID.isEmpty {
+                items.append(URLQueryItem(name: "min_id", value: minID))
+            }
+            components.queryItems = items
+            guard let built = components.url?.absoluteString else {
+                throw FediverseAPIError.invalidURL(normalized)
+            }
+            target = built
+        }
+        return try await fetchPaged(host: normalized, urlString: target, token: context.accessToken)
+    }
+
+    private func fetchPaged<T: Decodable & Sendable>(
+        host: String,
+        urlString: String,
+        token: String
+    ) async throws -> PagedResult<T> {
+        guard let url = URL(string: urlString) else {
+            throw FediverseAPIError.invalidURL(urlString)
         }
         var request = URLRequest(url: url)
-        request.setValue("Bearer \(context.accessToken)", forHTTPHeaderField: "Authorization")
-        let (data, http) = try await executeWithRateLimit(host: normalized, request: request)
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let (data, http) = try await executeWithRateLimit(host: host, request: request)
         guard (200..<300).contains(http.statusCode) else {
             throw toAPIError(statusCode: http.statusCode, data: data)
         }
-        let items = try decoder.decode([Account].self, from: data)
+        let items = try decoder.decode([T].self, from: data)
         let links = LinkHeader.parse(http.value(forHTTPHeaderField: "Link"))
         return PagedResult(items: items, links: links)
     }
