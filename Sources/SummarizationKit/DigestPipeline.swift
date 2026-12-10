@@ -316,6 +316,7 @@ public final class DigestPipeline: Sendable {
 
         // Steps 7-8: summarize each cluster and emit completed items
         var produced: [ProducedDigestItem] = []
+        let summarizer = MapReduceSummarizer(engine: engine)
         try await engine.prepare()
         do {
             for (idx, cluster) in clusters.enumerated() {
@@ -342,7 +343,7 @@ public final class DigestPipeline: Sendable {
                         )
                     }
                 )
-                let summary = try await engine.summarize(request)
+                let summary = try await summarizer.summarizeCluster(request)
 
                 var maxByAuthor: [String: String] = [:]
                 for post in cluster.posts {
