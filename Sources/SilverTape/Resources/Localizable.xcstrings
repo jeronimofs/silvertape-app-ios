@@ -1,126 +1,43 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "accounts_add" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add account" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Adicionar conta" } }
-      }
-    },
-    "accounts_cancel" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Cancelar" } }
-      }
-    },
-    "accounts_instance_hint" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Instance domain (e.g. mastodon.social)" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Domínio da instância (ex.: mastodon.social)" } }
-      }
-    },
-    "accounts_needs_relogin" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Session expired. Please sign in again." } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Sessão expirada. Entre novamente." } }
-      }
-    },
-    "accounts_none" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "No accounts connected" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nenhuma conta conectada" } }
-      }
-    },
-    "accounts_relogin" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Re-login" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Entrar novamente" } }
-      }
-    },
-    "accounts_remove" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove account" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Remover conta" } }
-      }
-    },
-    "accounts_sign_in" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign in" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Entrar" } }
-      }
-    },
-    "accounts_switch" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Switch account" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Trocar conta" } }
-      }
-    },
-    "ai_disclosure" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Summaries are generated on your device by an AI and may contain mistakes. Tap an item to read the original posts." } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Os resumos são gerados no seu dispositivo por uma IA e podem conter erros. Toque em um item para ler as postagens originais." } }
-      }
-    },
-    "digest_catch_up" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Catch me up" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Atualizar resumo" } }
-      }
-    },
-    "digest_empty" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "No digests yet. Tap Catch me up to summarize recent posts." } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nenhum resumo ainda. Toque em Atualizar resumo para resumir postagens recentes." } }
-      }
-    },
-    "digest_running" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Generating digest…" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Gerando resumo…" } }
-      }
-    },
-    "digest_title" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Digest" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Resumo" } }
-      }
-    },
-    "following_filter_all" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "All" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Todos" } }
-      }
-    },
-    "following_filter_not_summarized" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Not summarized" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Não resumidos" } }
-      }
-    },
-    "following_filter_summarized" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Summarized" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Resumidos" } }
-      }
-    },
-    "following_manual_exclude" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Exclude from digest" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Excluir do resumo" } }
-      }
-    },
-    "following_not_summarized" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Not summarized" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Não resumido" } }
-      }
-    },
-    "following_title" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Following" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Seguindo" } }
-      }
-    }
+    "accounts_add" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Add account" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Adicionar conta" } } } },
+    "accounts_cancel" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Cancelar" } } } },
+    "accounts_instance_hint" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Instance domain (e.g. mastodon.social)" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Domínio da instância (ex.: mastodon.social)" } } } },
+    "accounts_needs_relogin" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Session expired. Please sign in again." } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Sessão expirada. Entre novamente." } } } },
+    "accounts_none" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "No accounts connected" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nenhuma conta conectada" } } } },
+    "accounts_relogin" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Re-login" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Entrar novamente" } } } },
+    "accounts_remove" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove account" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Remover conta" } } } },
+    "accounts_sign_in" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign in" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Entrar" } } } },
+    "accounts_switch" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Switch account" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Trocar conta" } } } },
+    "action_block" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Block" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Bloquear" } } } },
+    "action_bookmark" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Bookmark" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Salvar" } } } },
+    "action_boost" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Boost" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Impulsionar" } } } },
+    "action_favourite" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Favourite" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Favoritar" } } } },
+    "action_follow" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Follow" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Seguir" } } } },
+    "action_mute" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Mute" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Silenciar" } } } },
+    "action_report" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Report" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Denunciar" } } } },
+    "ai_disclosure" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Summaries are generated on your device by an AI and may contain mistakes. Tap an item to read the original posts." } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Os resumos são gerados no seu dispositivo por uma IA e podem conter erros. Toque em um item para ler as postagens originais." } } } },
+    "digest_catch_up" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Catch me up" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Atualizar resumo" } } } },
+    "digest_empty" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "No digests yet. Tap Catch me up to summarize recent posts." } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nenhum resumo ainda. Toque em Atualizar resumo para resumir postagens recentes." } } } },
+    "digest_running" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Generating digest…" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Gerando resumo…" } } } },
+    "digest_title" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Digest" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Resumo" } } } },
+    "following_filter_all" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "All" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Todos" } } } },
+    "following_filter_not_summarized" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Not summarized" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Não resumidos" } } } },
+    "following_filter_summarized" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Summarized" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Resumidos" } } } },
+    "following_manual_exclude" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Exclude from digest" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Excluir do resumo" } } } },
+    "following_not_summarized" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Not summarized" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Não resumido" } } } },
+    "following_title" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Following" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Seguindo" } } } },
+    "notifications_empty" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "No notifications yet." } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nenhuma notificação ainda." } } } },
+    "notifications_title" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Notifications" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Notificações" } } } },
+    "report_reason_hint" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Reason for report" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Motivo da denúncia" } } } },
+    "search_accounts" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Accounts" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Contas" } } } },
+    "search_hashtags" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Hashtags" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Hashtags" } } } },
+    "search_hint" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Search accounts, hashtags, or URLs" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Buscar contas, hashtags ou URLs" } } } },
+    "search_posts" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Posts" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Postagens" } } } },
+    "search_title" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Search" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Buscar" } } } },
+    "thread_title" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Thread" } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Conversa" } } } },
+    "thread_unavailable" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "This post is no longer available." } }, "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Esta postagem não está mais disponível." } } } }
   },
   "version" : "1.0"
 }

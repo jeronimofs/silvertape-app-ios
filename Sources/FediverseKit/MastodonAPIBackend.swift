@@ -233,6 +233,128 @@ public final class MastodonAPIBackend: FediverseBackend, @unchecked Sendable {
         return try await fetchPaged(host: normalized, urlString: target, token: context.accessToken)
     }
 
+    public func fetchStatus(context: AccountContext, statusID: String) async throws -> Status {
+        let normalized = try InstanceNormalizer.normalizeHost(context.serverHost)
+        return try await getJSON(host: normalized, urlString: "\(baseURLForHost(normalized))/api/v1/statuses/\(statusID)", token: context.accessToken)
+    }
+
+    public func fetchStatusContext(context: AccountContext, statusID: String) async throws -> StatusContext {
+        let normalized = try InstanceNormalizer.normalizeHost(context.serverHost)
+        return try await getJSON(host: normalized, urlString: "\(baseURLForHost(normalized))/api/v1/statuses/\(statusID)/context", token: context.accessToken)
+    }
+
+    public func favouriteStatus(context: AccountContext, statusID: String, active: Bool) async throws -> Status {
+        let action = active ? "favourite" : "unfavourite"
+        return try await postAuthedJSON(context: context, path: "/api/v1/statuses/\(statusID)/\(action)", params: [])
+    }
+
+    public func reblogStatus(context: AccountContext, statusID: String, active: Bool, visibility: String = "public") async throws -> Status {
+        let action = active ? "reblog" : "unreblog"
+        let params = active ? [("visibility", visibility)] : []
+        return try await postAuthedJSON(context: context, path: "/api/v1/statuses/\(statusID)/\(action)", params: params)
+    }
+
+    public func bookmarkStatus(context: AccountContext, statusID: String, active: Bool) async throws -> Status {
+        let action = active ? "bookmark" : "unbookmark"
+        return try await postAuthedJSON(context: context, path: "/api/v1/statuses/\(statusID)/\(action)", params: [])
+    }
+
+    public func fetchAccount(context: AccountContext, accountID: String) async throws -> Account {
+        let normalized = try InstanceNormalizer.normalizeHost(context.serverHost)
+        return try await getJSON(host: normalized, urlString: "\(baseURLForHost(normalized))/api/v1/accounts/\(accountID)", token: context.accessToken)
+    }
+
+    public func followAccount(context: AccountContext, accountID: String, follow: Bool) async throws {
+        let action = follow ? "follow" : "unfollow"
+        try await postAuthedEmpty(context: context, path: "/api/v1/accounts/\(accountID)/\(action)", params: [])
+    }
+
+    public func muteAccount(context: AccountContext, accountID: String, mute: Bool) async throws {
+        let action = mute ? "mute" : "unmute"
+        try await postAuthedEmpty(context: context, path: "/api/v1/accounts/\(accountID)/\(action)", params: [])
+    }
+
+    public func blockAccount(context: AccountContext, accountID: String, block: Bool) async throws {
+        let action = block ? "block" : "unblock"
+        try await postAuthedEmpty(context: context, path: "/api/v1/accounts/\(accountID)/\(action)", params: [])
+    }
+
+    public func blockDomain(context: AccountContext, domain: String, block: Bool) async throws {
+        let normalized = try InstanceNormalizer.normalizeHost(context.serverHost)
+        guard let url = URL(string: "\(baseURLForHost(normalized))/api/v1/domain_blocks") else {
+            throw FediverseAPIError.invalidURL(normalized)
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = block ? "POST" : "DELETE"
+        request.setValue("Bearer \(context.accessToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/x-www-form-urlencoded; charset=utf-8", forHTTPHeaderField: "Content-Type")
+        request.httpBody = formEncode([("domain", domain)])
+        let (data, http) = try await executeWithRateLimit(host: normalized, request: request)
+        guard (200..<300).contains(http.statusCode) else {
+            throw toAPIError(statusCode: http.statusCode, data: data)
+        }
+    }
+
+    public func reportAccount(context: AccountContext, accountID: String, statusIDs: [String], comment: String) async throws {
+        var params = [("account_id", accountID), ("comment", comment)]
+        statusIDs.forEach { params.append(("status_ids[]", $0)) }
+        try await postAuthedEmpty(context: context, path: "/api/v1/reports", params: params)
+    }
+
+    public func fetchNotifications(context: AccountContext, pageURL: String? = nil) async throws -> PagedResult<NotificationItem> {
+        let normalized = try InstanceNormalizer.normalizeHost(context.serverHost)
+        let target = pageURL ?? "\(baseURLForHost(normalized))/api/v1/notifications?limit=40"
+        return try await fetchPaged(host: normalized, urlString: target, token: context.accessToken)
+    }
+
+    public func search(context: AccountContext, query: String, resolve: Bool = true) async throws -> SearchResults {
+        let normalized = try InstanceNormalizer.normalizeHost(context.serverHost)
+        guard var components = URLComponents(string: "\(baseURLForHost(normalized))/api/v2/search") else {
+            throw FediverseAPIError.invalidURL(normalized)
+        }
+        components.queryItems = [
+            URLQueryItem(name: "q", value: query),
+            URLQueryItem(name: "resolve", value: resolve ? "true" : "false"),
+        ]
+        guard let url = components.url?.absoluteString else {
+            throw FediverseAPIError.invalidURL(normalized)
+        }
+        return try await getJSON(host: normalized, urlString: url, token: context.accessToken)
+    }
+
+    private func postAuthedJSON<T: Decodable>(context: AccountContext, path: String, params: [(String, String)]) async throws -> T {
+        let normalized = try InstanceNormalizer.normalizeHost(context.serverHost)
+        guard let url = URL(string: "\(baseURLForHost(normalized))\(path)") else {
+            throw FediverseAPIError.invalidURL(path)
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(context.accessToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/x-www-form-urlencoded; charset=utf-8", forHTTPHeaderField: "Content-Type")
+        request.httpBody = formEncode(params)
+        let (data, http) = try await executeWithRateLimit(host: normalized, request: request)
+        guard (200..<300).contains(http.statusCode) else {
+            throw toAPIError(statusCode: http.statusCode, data: data)
+        }
+        return try decoder.decode(T.self, from: data)
+    }
+
+    private func postAuthedEmpty(context: AccountContext, path: String, params: [(String, String)]) async throws {
+        let normalized = try InstanceNormalizer.normalizeHost(context.serverHost)
+        guard let url = URL(string: "\(baseURLForHost(normalized))\(path)") else {
+            throw FediverseAPIError.invalidURL(path)
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(context.accessToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/x-www-form-urlencoded; charset=utf-8", forHTTPHeaderField: "Content-Type")
+        request.httpBody = formEncode(params)
+        let (data, http) = try await executeWithRateLimit(host: normalized, request: request)
+        guard (200..<300).contains(http.statusCode) else {
+            throw toAPIError(statusCode: http.statusCode, data: data)
+        }
+    }
+
     private func fetchPaged<T: Decodable & Sendable>(
         host: String,
         urlString: String,

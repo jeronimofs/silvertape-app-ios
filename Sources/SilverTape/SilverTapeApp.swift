@@ -48,6 +48,9 @@ private struct RootTabView: View {
     @State private var evaluatedFollowing: [EvaluatedAccount] = []
     @State private var isLoadingFollowing = false
 
+    @State private var openThreadStatusID: String?
+    @State private var openProfileAccount: Account?
+
     private var activeDigests: [DigestItemRecord] {
         guard let current = accountStore.activeAccount else { return [] }
         return allDigests.filter { $0.serverHost == current.serverHost && $0.accountID == current.accountID }
@@ -72,7 +75,10 @@ private struct RootTabView: View {
                                 isRunning: isRunningDigest,
                                 progress: digestProgress,
                                 onCatchMeUp: { runCatchMeUp() },
-                                onCancel: { digestTask?.cancel() }
+                                onCancel: { digestTask?.cancel() },
+                                onOpenDigestItem: { item in
+                                    openThreadStatusID = item.statusIDsJoined.split(separator: ",").first.map(String.init)
+                                }
                             )
                             .tabItem {
                                 Label("digest_title", systemImage: "house")
@@ -90,6 +96,28 @@ private struct RootTabView: View {
                                 Label("following_title", systemImage: "person.2")
                             }
                             .tag(1)
+
+                            NotificationsView(
+                                context: current,
+                                backend: backend,
+                                onOpenThread: { openThreadStatusID = $0 },
+                                onOpenProfile: { openProfileAccount = $0 }
+                            )
+                            .tabItem {
+                                Label("notifications_title", systemImage: "bell")
+                            }
+                            .tag(2)
+
+                            SearchView(
+                                context: current,
+                                backend: backend,
+                                onOpenThread: { openThreadStatusID = $0 },
+                                onOpenProfile: { openProfileAccount = $0 }
+                            )
+                            .tabItem {
+                                Label("search_title", systemImage: "magnifyingglass")
+                            }
+                            .tag(3)
                         }
                         .onChange(of: selectedTab) { _, newTab in
                             if newTab == 1 { Task { await refreshFollowing() } }
@@ -103,7 +131,33 @@ private struct RootTabView: View {
                     }
                 }
             }
-            .navigationTitle(selectedTab == 0 ? String(localized: "digest_title") : String(localized: "following_title"))
+            .navigationTitle(
+                selectedTab == 0 ? String(localized: "digest_title")
+                    : selectedTab == 1 ? String(localized: "following_title")
+                    : selectedTab == 2 ? String(localized: "notifications_title")
+                    : String(localized: "search_title")
+            )
+            .navigationDestination(isPresented: Binding(
+                get: { openThreadStatusID != nil },
+                set: { if !$0 { openThreadStatusID = nil } }
+            )) {
+                if let current = accountStore.activeAccount, let sid = openThreadStatusID {
+                    ThreadView(
+                        context: current,
+                        backend: backend,
+                        statusID: sid,
+                        onOpenProfile: { openProfileAccount = $0 }
+                    )
+                }
+            }
+            .navigationDestination(isPresented: Binding(
+                get: { openProfileAccount != nil },
+                set: { if !$0 { openProfileAccount = nil } }
+            )) {
+                if let current = accountStore.activeAccount, let acct = openProfileAccount {
+                    ProfileView(context: current, backend: backend, account: acct)
+                }
+            }
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if accountStore.activeAccount != nil && selectedTab == 0 {

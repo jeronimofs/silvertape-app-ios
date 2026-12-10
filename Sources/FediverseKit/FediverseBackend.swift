@@ -84,5 +84,21 @@ public protocol FediverseBackend: Sendable {
         pageURL: String?
     ) async throws -> PagedResult<Status>
 
+    func fetchStatus(context: AccountContext, statusID: String) async throws -> Status
+    func fetchStatusContext(context: AccountContext, statusID: String) async throws -> StatusContext
+    func favouriteStatus(context: AccountContext, statusID: String, active: Bool) async throws -> Status
+    func reblogStatus(context: AccountContext, statusID: String, active: Bool, visibility: String) async throws -> Status
+    func bookmarkStatus(context: AccountContext, statusID: String, active: Bool) async throws -> Status
+
+    func fetchAccount(context: AccountContext, accountID: String) async throws -> Account
+    func followAccount(context: AccountContext, accountID: String, follow: Bool) async throws
+    func muteAccount(context: AccountContext, accountID: String, mute: Bool) async throws
+    func blockAccount(context: AccountContext, accountID: String, block: Bool) async throws
+    func blockDomain(context: AccountContext, domain: String, block: Bool) async throws
+    func reportAccount(context: AccountContext, accountID: String, statusIDs: [String], comment: String) async throws
+
+    func fetchNotifications(context: AccountContext, pageURL: String?) async throws -> PagedResult<NotificationItem>
+    func search(context: AccountContext, query: String, resolve: Bool) async throws -> SearchResults
+
     func resolveWebFinger(handle: String) async throws -> WebFingerResponse
 }

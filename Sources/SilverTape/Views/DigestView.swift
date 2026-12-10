@@ -12,6 +12,7 @@ struct DigestView: View {
     let progress: DigestProgress?
     let onCatchMeUp: () -> Void
     let onCancel: () -> Void
+    var onOpenDigestItem: (DigestItemRecord) -> Void = { _ in }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -46,14 +47,19 @@ struct DigestView: View {
             } else {
                 List(items, id: \.compositeKey) { item in
                     let postCount = item.statusIDsJoined.split(separator: ",").count
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(item.summaryText)
-                            .font(.body)
-                        Text("\(item.authorNamesJoined) · \(postCount) post(s)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                    Button {
+                        onOpenDigestItem(item)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(item.summaryText)
+                                .font(.body)
+                            Text("\(item.authorNamesJoined) · \(postCount) post(s)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.vertical, 4)
                     }
-                    .padding(.vertical, 4)
+                    .buttonStyle(.plain)
                 }
                 .refreshable {
                     onCatchMeUp()

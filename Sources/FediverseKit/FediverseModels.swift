@@ -267,14 +267,53 @@ public final class Status: Codable, Sendable {
     public let mediaAttachments: [MediaAttachment]?
     public let poll: Poll?
     public let filtered: [FilterResult]?
+    public let favourited: Bool?
+    public let reblogged: Bool?
+    public let bookmarked: Bool?
+    public let favouritesCount: Int?
+    public let reblogsCount: Int?
+    public let repliesCount: Int?
 
     enum CodingKeys: String, CodingKey {
         case id, uri, content, sensitive, visibility, account, reblog, poll, filtered
+        case favourited, reblogged, bookmarked
         case createdAt = "created_at"
         case spoilerText = "spoiler_text"
         case inReplyToID = "in_reply_to_id"
         case mediaAttachments = "media_attachments"
+        case favouritesCount = "favourites_count"
+        case reblogsCount = "reblogs_count"
+        case repliesCount = "replies_count"
     }
+}
+
+public struct StatusContext: Codable, Sendable {
+    public let ancestors: [Status]
+    public let descendants: [Status]
+}
+
+public struct NotificationItem: Codable, Sendable, Identifiable {
+    public let id: String
+    public let type: String?
+    public let createdAt: String?
+    public let account: Account?
+    public let status: Status?
+
+    enum CodingKeys: String, CodingKey {
+        case id, type, account, status
+        case createdAt = "created_at"
+    }
+}
+
+public struct TagItem: Codable, Sendable {
+    public let name: String
+    public let url: String?
+}
+
+public struct SearchResults: Codable, Sendable {
+    public let accounts: [Account]
+    public let statuses: [Status]
+    public let hashtags: [TagItem]
 }
 
 public final class Account: Codable, Sendable {
