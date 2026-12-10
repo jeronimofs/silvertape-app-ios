@@ -530,3 +530,5 @@ The project is done when all of these are true and demonstrated:
 ---
 
 *Source license: PolyForm Noncommercial 1.0.0. The official App Store build is distributed by the licensor under Apple's standard EULA. The source license does not grant any right to sell this app or derivatives of it.*
+
+🏳️‍🌈 🏳️‍⚧️ *Este é um software orgulhosamente gay, queer e inclusivo.* 🏳️‍⚧️ 🏳️‍🌈
