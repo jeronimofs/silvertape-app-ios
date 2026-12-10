@@ -120,3 +120,38 @@ private final class FakeMLXAdapter: MLXRuntimeAdapter, @unchecked Sendable {
     await engine.unload()
     #expect(adapter.unloaded)
 }
+
+private final class FakeFoundationModelsAdapter: FoundationModelsAdapter, @unchecked Sendable {
+    var generateCalls = 0
+    func isAvailable(for languageTag: String) -> Bool { languageTag.hasPrefix("en") }
+    func generate(systemPrompt: String, userMessage: String, maxSentences: Int) async throws -> String {
+        generateCalls += 1
+        throw FoundationModelsError.guardrailViolation
+    }
+}
+
+@Test func foundationModelsHandlesGuardrailWithoutRetryingAndFlagsUnsupportedLocale() async throws {
+    let adapter = FakeFoundationModelsAdapter()
+    let engine = FoundationModelsEngine(adapter: adapter)
+    try await engine.prepare()
+
+    let blocked = try await engine.summarize(
+        ClusterRequest(clusterID: "c5", languageTag: "en", maxSentences: 2, posts: [
+            ClusterPost(id: "1", authorDisplay: "Alice", timestampISO: "2026-12-10T10:00:00Z", plainText: "Post")
+        ])
+    )
+    #expect(adapter.generateCalls == 1)
+    #expect(blocked.text == OutputValidator.fallbackUnsummarizable)
+
+    var threwUnsupported = false
+    do {
+        _ = try await engine.summarize(
+            ClusterRequest(clusterID: "c6", languageTag: "pt-BR", maxSentences: 2, posts: [
+                ClusterPost(id: "2", authorDisplay: "Bob", timestampISO: "2026-12-10T10:00:00Z", plainText: "Olá")
+            ])
+        )
+    } catch FoundationModelsError.unsupportedLanguageOrLocale {
+        threwUnsupported = true
+    }
+    #expect(threwUnsupported)
+}
