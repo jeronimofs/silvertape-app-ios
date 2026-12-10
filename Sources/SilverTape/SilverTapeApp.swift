@@ -50,6 +50,7 @@ private struct RootTabView: View {
 
     @State private var openThreadStatusID: String?
     @State private var openProfileAccount: Account?
+    @State private var showCompose = false
 
     private var activeDigests: [DigestItemRecord] {
         guard let current = accountStore.activeAccount else { return [] }
@@ -160,6 +161,14 @@ private struct RootTabView: View {
             }
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
+                    if accountStore.activeAccount != nil {
+                        Button {
+                            showCompose = true
+                        } label: {
+                            Label("compose_title", systemImage: "square.and.pencil")
+                        }
+                    }
+
                     if accountStore.activeAccount != nil && selectedTab == 0 {
                         Button {
                             runCatchMeUp()
@@ -186,6 +195,11 @@ private struct RootTabView: View {
                     } label: {
                         Label("accounts_switch", systemImage: "person.crop.circle")
                     }
+                }
+            }
+            .sheet(isPresented: $showCompose) {
+                if let current = accountStore.activeAccount {
+                    ComposeView(context: current, backend: backend)
                 }
             }
             .sheet(isPresented: $showAddAccount) {

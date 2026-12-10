@@ -316,6 +316,59 @@ public struct SearchResults: Codable, Sendable {
     public let hashtags: [TagItem]
 }
 
+public struct UploadedMedia: Codable, Sendable {
+    public let id: String
+    public let type: String?
+    public let url: String?
+    public let previewURL: String?
+    public let description: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, type, url, description
+        case previewURL = "preview_url"
+    }
+}
+
+public struct CreateStatusRequest: Sendable {
+    public let status: String
+    public let idempotencyKey: String
+    public let inReplyToID: String?
+    public let mediaIDs: [String]
+    public let pollOptions: [String]
+    public let pollExpiresInSeconds: Int
+    public let sensitive: Bool
+    public let spoilerText: String?
+    public let visibility: String
+    public let language: String?
+    public let scheduledAt: String?
+
+    public init(
+        status: String,
+        idempotencyKey: String,
+        inReplyToID: String? = nil,
+        mediaIDs: [String] = [],
+        pollOptions: [String] = [],
+        pollExpiresInSeconds: Int = 86_400,
+        sensitive: Bool = false,
+        spoilerText: String? = nil,
+        visibility: String = "public",
+        language: String? = nil,
+        scheduledAt: String? = nil
+    ) {
+        self.status = status
+        self.idempotencyKey = idempotencyKey
+        self.inReplyToID = inReplyToID
+        self.mediaIDs = mediaIDs
+        self.pollOptions = pollOptions
+        self.pollExpiresInSeconds = pollExpiresInSeconds
+        self.sensitive = sensitive
+        self.spoilerText = spoilerText
+        self.visibility = visibility
+        self.language = language
+        self.scheduledAt = scheduledAt
+    }
+}
+
 public final class Account: Codable, Sendable {
     public let id: String
     public let username: String?

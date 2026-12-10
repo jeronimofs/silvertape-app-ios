@@ -86,6 +86,49 @@ final class ManualExclusionRecord {
     }
 }
 
+@Model
+final class ThreadDraftPartRecord {
+    var compositeKey: String
+    var draftID: String
+    var partIndex: Int
+    var serverHost: String
+    var accountID: String
+    var text: String
+    var idempotencyKey: String
+    var visibility: String
+    var spoilerText: String
+    var language: String
+    var mediaIDsJoined: String
+    var postedStatusID: String?
+
+    init(
+        draftID: String,
+        partIndex: Int,
+        serverHost: String,
+        accountID: String,
+        text: String,
+        idempotencyKey: String,
+        visibility: String,
+        spoilerText: String,
+        language: String,
+        mediaIDsJoined: String,
+        postedStatusID: String? = nil
+    ) {
+        self.compositeKey = "\(draftID)::\(partIndex)"
+        self.draftID = draftID
+        self.partIndex = partIndex
+        self.serverHost = serverHost
+        self.accountID = accountID
+        self.text = text
+        self.idempotencyKey = idempotencyKey
+        self.visibility = visibility
+        self.spoilerText = spoilerText
+        self.language = language
+        self.mediaIDsJoined = mediaIDsJoined
+        self.postedStatusID = postedStatusID
+    }
+}
+
 enum SilverTapeModelContainer {
     @MainActor
     static func create() throws -> ModelContainer {
@@ -98,7 +141,7 @@ enum SilverTapeModelContainer {
 
         let config = ModelConfiguration(url: storeURL)
         return try ModelContainer(
-            for: DigestItemRecord.self, AccountMarkerRecord.self, ManualExclusionRecord.self,
+            for: DigestItemRecord.self, AccountMarkerRecord.self, ManualExclusionRecord.self, ThreadDraftPartRecord.self,
             configurations: config
         )
     }

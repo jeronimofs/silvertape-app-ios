@@ -100,5 +100,16 @@ public protocol FediverseBackend: Sendable {
     func fetchNotifications(context: AccountContext, pageURL: String?) async throws -> PagedResult<NotificationItem>
     func search(context: AccountContext, query: String, resolve: Bool) async throws -> SearchResults
 
+    func createStatus(context: AccountContext, request: CreateStatusRequest) async throws -> Status
+    func editStatus(context: AccountContext, statusID: String, status: String, spoilerText: String?) async throws -> Status
+    func deleteStatus(context: AccountContext, statusID: String) async throws
+    func uploadMedia(
+        context: AccountContext,
+        data: Data,
+        mimeType: String,
+        fileName: String,
+        description: String?
+    ) async throws -> UploadedMedia
+
     func resolveWebFinger(handle: String) async throws -> WebFingerResponse
 }

@@ -322,6 +322,125 @@ public final class MastodonAPIBackend: FediverseBackend, @unchecked Sendable {
         return try await getJSON(host: normalized, urlString: url, token: context.accessToken)
     }
 
+    public func createStatus(context: AccountContext, request: CreateStatusRequest) async throws -> Status {
+        let normalized = try InstanceNormalizer.normalizeHost(context.serverHost)
+        guard let url = URL(string: "\(baseURLForHost(normalized))/api/v1/statuses") else {
+            throw FediverseAPIError.invalidURL(normalized)
+        }
+        var params: [(String, String)] = [
+            ("status", request.status),
+            ("visibility", request.visibility),
+        ]
+        if request.sensitive { params.append(("sensitive", "true")) }
+        if let cw = request.spoilerText, !cw.isEmpty { params.append(("spoiler_text", cw)) }
+        if let reply = request.inReplyToID, !reply.isEmpty { params.append(("in_reply_to_id", reply)) }
+        if let lang = request.language, !lang.isEmpty { params.append(("language", lang)) }
+        if let sched = request.scheduledAt, !sched.isEmpty { params.append(("scheduled_at", sched)) }
+        request.mediaIDs.forEach { params.append(("media_ids[]", $0)) }
+        if request.pollOptions.count >= 2 {
+            request.pollOptions.forEach { params.append(("poll[options][]", $0)) }
+            params.append(("poll[expires_in]", "\(request.pollExpiresInSeconds)"))
+        }
+
+        var urlReq = URLRequest(url: url)
+        urlReq.httpMethod = "POST"
+        urlReq.setValue("Bearer \(context.accessToken)", forHTTPHeaderField: "Authorization")
+        urlReq.setValue(request.idempotencyKey, forHTTPHeaderField: "Idempotency-Key")
+        urlReq.setValue("application/x-www-form-urlencoded; charset=utf-8", forHTTPHeaderField: "Content-Type")
+        urlReq.httpBody = formEncode(params)
+
+        let (data, http) = try await executeWithRateLimit(host: normalized, request: urlReq)
+        guard (200..<300).contains(http.statusCode) else {
+            throw toAPIError(statusCode: http.statusCode, data: data)
+        }
+        return try decoder.decode(Status.self, from: data)
+    }
+
+    public func editStatus(context: AccountContext, statusID: String, status: String, spoilerText: String? = nil) async throws -> Status {
+        let normalized = try InstanceNormalizer.normalizeHost(context.serverHost)
+        guard let url = URL(string: "\(baseURLForHost(normalized))/api/v1/statuses/\(statusID)") else {
+            throw FediverseAPIError.invalidURL(normalized)
+        }
+        var params = [("status", status)]
+        if let cw = spoilerText, !cw.isEmpty { params.append(("spoiler_text", cw)) }
+
+        var urlReq = URLRequest(url: url)
+        urlReq.httpMethod = "PUT"
+        urlReq.setValue("Bearer \(context.accessToken)", forHTTPHeaderField: "Authorization")
+        urlReq.setValue("application/x-www-form-urlencoded; charset=utf-8", forHTTPHeaderField: "Content-Type")
+        urlReq.httpBody = formEncode(params)
+        let (data, http) = try await executeWithRateLimit(host: normalized, request: urlReq)
+        guard (200..<300).contains(http.statusCode) else {
+            throw toAPIError(statusCode: http.statusCode, data: data)
+        }
+        return try decoder.decode(Status.self, from: data)
+    }
+
+    public func deleteStatus(context: AccountContext, statusID: String) async throws {
+        let normalized = try InstanceNormalizer.normalizeHost(context.serverHost)
+        guard let url = URL(string: "\(baseURLForHost(normalized))/api/v1/statuses/\(statusID)") else {
+            throw FediverseAPIError.invalidURL(normalized)
+        }
+        var urlReq = URLRequest(url: url)
+        urlReq.httpMethod = "DELETE"
+        urlReq.setValue("Bearer \(context.accessToken)", forHTTPHeaderField: "Authorization")
+        let (data, http) = try await executeWithRateLimit(host: normalized, request: urlReq)
+        guard (200..<300).contains(http.statusCode) else {
+            throw toAPIError(statusCode: http.statusCode, data: data)
+        }
+    }
+
+    public func uploadMedia(
+        context: AccountContext,
+        data: Data,
+        mimeType: String,
+        fileName: String,
+        description: String? = nil
+    ) async throws -> UploadedMedia {
+        let normalized = try InstanceNormalizer.normalizeHost(context.serverHost)
+        guard let url = URL(string: "\(baseURLForHost(normalized))/api/v2/media") else {
+            throw FediverseAPIError.invalidURL(normalized)
+        }
+        let boundary = "Boundary-\(UUID().uuidString)"
+        var body = Data()
+        body.append(Data("--\(boundary)\r\n".utf8))
+        body.append(Data("Content-Disposition: form-data; name=\"file\"; filename=\"\(fileName)\"\r\n".utf8))
+        body.append(Data("Content-Type: \(mimeType)\r\n\r\n".utf8))
+        body.append(data)
+        body.append(Data("\r\n".utf8))
+        if let description, !description.isEmpty {
+            body.append(Data("--\(boundary)\r\n".utf8))
+            body.append(Data("Content-Disposition: form-data; name=\"description\"\r\n\r\n".utf8))
+            body.append(Data("\(description)\r\n".utf8))
+        }
+        body.append(Data("--\(boundary)--\r\n".utf8))
+
+        var urlReq = URLRequest(url: url)
+        urlReq.httpMethod = "POST"
+        urlReq.setValue("Bearer \(context.accessToken)", forHTTPHeaderField: "Authorization")
+        urlReq.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        urlReq.httpBody = body
+
+        let (respData, http) = try await executeWithRateLimit(host: normalized, request: urlReq)
+        guard (200..<300).contains(http.statusCode) else {
+            throw toAPIError(statusCode: http.statusCode, data: respData)
+        }
+        var media = try decoder.decode(UploadedMedia.self, from: respData)
+        if http.statusCode == 202 || media.url == nil {
+            for _ in 0..<15 {
+                try await Task.sleep(for: .seconds(1))
+                let polled: UploadedMedia = try await getJSON(
+                    host: normalized,
+                    urlString: "\(baseURLForHost(normalized))/api/v1/media/\(media.id)",
+                    token: context.accessToken
+                )
+                media = polled
+                if polled.url != nil { return media }
+            }
+        }
+        return media
+    }
+
     private func postAuthedJSON<T: Decodable>(context: AccountContext, path: String, params: [(String, String)]) async throws -> T {
         let normalized = try InstanceNormalizer.normalizeHost(context.serverHost)
         guard let url = URL(string: "\(baseURLForHost(normalized))\(path)") else {
