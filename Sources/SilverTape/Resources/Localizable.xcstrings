@@ -1,36 +1,70 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "accounts_add" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add account" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Adicionar conta" } }
+      }
+    },
+    "accounts_cancel" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Cancelar" } }
+      }
+    },
+    "accounts_instance_hint" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Instance domain (e.g. mastodon.social)" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Domínio da instância (ex.: mastodon.social)" } }
+      }
+    },
+    "accounts_needs_relogin" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Session expired. Please sign in again." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Sessão expirada. Entre novamente." } }
+      }
+    },
+    "accounts_none" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No accounts connected" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nenhuma conta conectada" } }
+      }
+    },
+    "accounts_relogin" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Re-login" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Entrar novamente" } }
+      }
+    },
+    "accounts_remove" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove account" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Remover conta" } }
+      }
+    },
+    "accounts_sign_in" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign in" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Entrar" } }
+      }
+    },
+    "accounts_switch" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Switch account" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Trocar conta" } }
+      }
+    },
     "ai_disclosure" : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Summaries are generated on your device by an AI and may contain mistakes. Tap an item to read the original posts."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os resumos são gerados no seu dispositivo por uma IA e podem conter erros. Toque em um item para ler as postagens originais."
-          }
-        }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Summaries are generated on your device by an AI and may contain mistakes. Tap an item to read the original posts." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Os resumos são gerados no seu dispositivo por uma IA e podem conter erros. Toque em um item para ler as postagens originais." } }
       }
     },
     "digest_title" : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Digest"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resumo"
-          }
-        }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Digest" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Resumo" } }
       }
     }
   },

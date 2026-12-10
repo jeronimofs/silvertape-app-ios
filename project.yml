@@ -30,3 +30,10 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: br.dev.jeronimo.silvertape
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         GENERATE_INFOPLIST_FILE: YES
+    info:
+      path: Sources/SilverTape/Info.plist
+      properties:
+        CFBundleURLTypes:
+          - CFBundleURLName: br.dev.jeronimo.silvertape.oauth
+            CFBundleURLSchemes:
+              - br.dev.jeronimo.silvertape
