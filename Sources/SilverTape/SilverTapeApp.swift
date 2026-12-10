@@ -51,6 +51,9 @@ private struct RootTabView: View {
     @State private var openThreadStatusID: String?
     @State private var openProfileAccount: Account?
     @State private var showCompose = false
+    @State private var showSettings = false
+    @State private var settingsStore = AppSettingsStore()
+    @State private var modelStore = ModelStore()
 
     private var activeDigests: [DigestItemRecord] {
         guard let current = accountStore.activeAccount else { return [] }
@@ -178,6 +181,12 @@ private struct RootTabView: View {
                         .disabled(isRunningDigest)
                     }
 
+                    Button {
+                        showSettings = true
+                    } label: {
+                        Label("settings_title", systemImage: "gearshape")
+                    }
+
                     Menu {
                         ForEach(accountStore.accounts) { account in
                             Button {
@@ -196,6 +205,24 @@ private struct RootTabView: View {
                         Label("accounts_switch", systemImage: "person.crop.circle")
                     }
                 }
+            }
+            .sheet(isPresented: $showSettings) {
+                SettingsView(
+                    settings: settingsStore,
+                    modelStore: modelStore,
+                    onClearDigestHistory: {
+                        guard let current = accountStore.activeAccount else { return }
+                        let host = current.serverHost
+                        let acctID = current.accountID
+                        let desc = FetchDescriptor<DigestItemRecord>(
+                            predicate: #Predicate { $0.serverHost == host && $0.accountID == acctID }
+                        )
+                        if let rows = try? modelContext.fetch(desc) {
+                            rows.forEach { modelContext.delete($0) }
+                            try? modelContext.save()
+                        }
+                    }
+                )
             }
             .sheet(isPresented: $showCompose) {
                 if let current = accountStore.activeAccount {
@@ -278,7 +305,12 @@ private struct RootTabView: View {
                 let lang = Locale.current.identifier
                 _ = try await pipeline.run(
                     dataSource: ds,
-                    config: DigestPipelineConfig(languageTag: lang),
+                    config: DigestPipelineConfig(
+                        languageTag: lang,
+                        lookbackHours: settingsStore.lookbackHours,
+                        includeBoosts: settingsStore.includeBoosts,
+                        includeCwBody: settingsStore.includeCwBody
+                    ),
                     onProgress: { prog in
                         await MainActor.run { digestProgress = prog }
                     },
