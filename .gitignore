@@ -1,0 +1,8 @@
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+SilverTape.xcodeproj/
+*.xcworkspace
+!default.xcworkspace
+xcuserdata/

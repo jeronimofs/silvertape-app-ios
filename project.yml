@@ -1,0 +1,32 @@
+name: SilverTape
+options:
+  bundleIdPrefix: br.dev.jeronimo
+  deploymentTarget:
+    iOS: "18.0"
+packages:
+  SilverTapePackages:
+    path: .
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+targets:
+  SilverTape:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: Sources/SilverTape
+    dependencies:
+      - package: SilverTapePackages
+        product: FediverseKit
+      - package: SilverTapePackages
+        product: ContentKit
+      - package: SilverTapePackages
+        product: SummarizationKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: br.dev.jeronimo.silvertape
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        GENERATE_INFOPLIST_FILE: YES

@@ -1,0 +1,40 @@
+name: iOS CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify license headers
+        run: |
+          missing=0
+          while IFS= read -r -d '' f; do
+            if ! head -n 5 "$f" | grep -q "PolyForm Noncommercial License 1.0.0"; then
+              echo "Missing license header: $f"
+              missing=1
+            fi
+          done < <(find Sources Tests -type f -name '*.swift' -print0)
+          exit $missing
+
+      - name: Verify SummarizationKit has no networking imports
+        run: |
+          if grep -rnE "URLSession|Network|CFNetwork" Sources/SummarizationKit; then
+            echo "Forbidden networking reference in SummarizationKit"
+            exit 1
+          fi
+
+      - name: Run Swift package tests
+        run: swift test
+
+      - name: Generate Xcode project and build generic iOS target
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -project SilverTape.xcodeproj -scheme SilverTape -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
