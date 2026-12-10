@@ -2,7 +2,7 @@
 
 A fediverse client for iPhone that, instead of a reverse-chronological timeline, shows a **digest**: a short, on-device, LLM-written summary of what the people you follow posted since the last time you checked. Tap any item of the digest to open the original thread(s).
 
-> **This README is the complete specification.** It is written to be read by an AI coding agent that will generate the project. Everything the agent needs (scope, constraints, architecture, protocol details, licensing rules, acceptance criteria) is here. Where this document says **MUST / MUST NOT / SHOULD**, treat them as in RFC 2119. If something is ambiguous, choose the most conservative option (privacy, licensing, and the opt-out rules win over convenience) and write the decision down in `docs/DECISIONS.md`.
+> **This README is the complete specification.** It is written to be read by an AI coding agent that will generate the project. Everything the agent needs (scope, constraints, architecture, protocol details, licensing rules, acceptance criteria) is here. Where this document says **MUST / MUST NOT / SHOULD**, treat them as in RFC 2119. If something is ambiguous, choose the most conservative option (privacy, licensing, and the opt-out rules win over convenience) and write the decision down in `docs/DECISIONS.md`. This is the iOS sibling of [silvertape-app-android](https://github.com/jeronimofs/silvertape-app-android); the two apps MUST stay at feature parity (§0.1).
 
 ---
 
@@ -17,6 +17,18 @@ These are non-negotiable. If any other part of this document seems to conflict w
 5. **Respect AI opt-outs.** Accounts whose profile says they do not want AI use must never be fetched for summarization, nor have any post fed to a model. See §7.
 6. **No license violations.** The app is sold (US\$ 0.99–1.00) and its source is under a non-commercial license. Every dependency and every model MUST be compatible with that. See §3 and §13.
 7. **Multiple accounts**, **long-thread posting** (auto-split), **media posting**. See §5, §10, §11.
+8. **Feature parity with the Android app.** See §0.1.
+
+### 0.1 Feature parity between the iOS and Android apps (hard constraint #8)
+
+SilverTape exists as two native apps: **iOS** (`jeronimofs/silvertape-app-ios`) and **Android** (`jeronimofs/silvertape-app-android`). They MUST have **feature parity**.
+
+1. **Shared specification.** §2 (protocol), §5 (features & scope), §7 (digest pipeline), §9 (privacy), §10 (long-thread posting) and §11 (multiple accounts) are the *shared specification*: they are normative on both platforms. A change to any of them MUST be made in **both** READMEs, in cross-linked pull requests, in the same change set.
+2. **Same features, same behaviour.** Both apps ship the same user-visible features, defaults, limits, thresholds, wording of the AI disclosure, and the same ordering/clustering/opt-out/thread-splitting behaviour. A feature is **not done**, and MUST NOT be released, until it exists in both apps, unless a recorded exception exists (item 5). Track the other platform's work as an issue labelled `parity`.
+3. **Shared artifacts MUST be identical** in both repos (CI MUST compare them against the other repo's `main` and fail on drift): `OptOutPatterns.json`, the opt-out test corpus, the prompt templates (§6.5), the model identity in `ModelCatalog` (same base model, same pinned license verification), the `ThreadSplitter` and clustering test vectors, and the string keys and wording of the localized UI text (en, pt-BR).
+4. **Allowed differences are only those the platform forces**: stock UI toolkit idioms (SwiftUI vs Jetpack Compose + Material 3), the OS-provided LLM engine (Apple Foundation Models vs Gemini Nano), the self-hosted runtime (MLX vs llama.cpp) and its model file format, secure-storage APIs, store compliance (App Store vs Google Play), and minimum OS/hardware floors. Output *text* differing between engines is not a parity violation.
+5. **Every difference or exception** MUST be recorded in `docs/PARITY.md` (table: feature | iOS | Android | reason | owner decision date). No silent divergence.
+6. All acceptance criteria in §14 apply to both apps, with device names adapted.
 
 ---
 
@@ -425,7 +437,8 @@ silvertape-app-ios/
 ├── PRIVACY.md
 ├── docs/
 │   ├── DECISIONS.md            ← every non-obvious decision the agent made
-│   └── BENCHMARKS.md           ← iPhone 15 measurements (§6.7)
+│   ├── BENCHMARKS.md           ← iPhone 15 measurements (§6.7)
+│   └── PARITY.md               ← iOS/Android feature table and recorded exceptions (§0.1)
 ├── project.yml                 ← XcodeGen spec (generates SilverTape.xcodeproj; do not hand-write .pbxproj)
 ├── Package.swift               ← local Swift package with the modules below
 ├── Sources/
@@ -437,6 +450,7 @@ silvertape-app-ios/
 │   ├── FediverseKitTests/      ← URLProtocol-stubbed HTTP: OAuth+PKCE, pagination, 429 handling, tolerant decoding
 │   ├── ContentKitTests/        ← OptOutMatcher corpus, ThreadSplitter properties, clustering
 │   └── SummarizationKitTests/  ← pipeline with MockSummarizationEngine, malformed-output handling
+├── scripts/check-parity.sh     ← compares shared artifacts with the Android repo's main
 └── .github/workflows/ci.yml    ← build + test on macOS runner (free for public repos)
 ```
 
@@ -484,6 +498,7 @@ The project is done when all of these are true and demonstrated:
 10. UI audit: no forbidden constructs from §8 (grep for `Canvas`, `UIViewRepresentable`, `UIViewControllerRepresentable`, third-party UI imports, custom `*Style` conformances).
 11. License audit: `THIRD_PARTY_NOTICES.md` complete; no GPL/LGPL/AGPL/NC dependency; model licenses verified at the pinned revisions.
 12. No networking calls other than to user-chosen servers and the model host (verify with a proxy such as Charles/mitmproxy during a full run).
+13. **Parity (§0.1):** `docs/PARITY.md` is complete, shared artifacts match the Android repo (CI check passes), and every §14 criterion of the Android README is also met by this app.
 
 ---
 
